@@ -1,31 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Product, Order, OrderItem, ActivityLog, Alert, Supplier, Customer, GSTBreakdown } from '@/types/inventory';
-
-const SAMPLE_SUPPLIERS: Supplier[] = [
-  { id: 's1', name: 'TechParts Inc', gstin: '27AABCT1234F1Z5', contactPerson: 'Rahul Sharma', email: 'rahul@techparts.in', phone: '+91 98765 43210', address: '42 Electronics Hub', city: 'Mumbai', state: 'Maharashtra', createdAt: '2025-01-01' },
-  { id: 's2', name: 'CableCo', gstin: '29AABCC5678G2Z3', contactPerson: 'Priya Reddy', email: 'priya@cableco.in', phone: '+91 87654 32109', address: '15 Industrial Area', city: 'Bangalore', state: 'Karnataka', createdAt: '2025-01-10' },
-  { id: 's3', name: 'KeyTech', gstin: '27AABCK9012H3Z1', contactPerson: 'Amit Patel', email: 'amit@keytech.in', phone: '+91 76543 21098', address: '8 Tech Park', city: 'Pune', state: 'Maharashtra', createdAt: '2025-02-01' },
-  { id: 's4', name: 'DeskPro', gstin: '07AABCD3456I4Z9', contactPerson: 'Neha Gupta', email: 'neha@deskpro.in', phone: '+91 65432 10987', address: '22 Furniture Market', city: 'Delhi', state: 'Delhi', createdAt: '2025-02-15' },
-  { id: 's5', name: 'LightWorks', gstin: '27AABCL7890J5Z7', contactPerson: 'Vikram Singh', email: 'vikram@lightworks.in', phone: '+91 54321 09876', address: '5 Lamp Street', city: 'Mumbai', state: 'Maharashtra', createdAt: '2025-03-01' },
-  { id: 's6', name: 'PaperHouse', gstin: '33AABCP2345K6Z5', contactPerson: 'Lakshmi Nair', email: 'lakshmi@paperhouse.in', phone: '+91 43210 98765', address: '30 Stationery Lane', city: 'Chennai', state: 'Tamil Nadu', createdAt: '2025-03-10' },
-];
-
-const SAMPLE_CUSTOMERS: Customer[] = [
-  { id: 'c1', name: 'Infosys Ltd', gstin: '29AABCI1234A1Z1', contactPerson: 'Suresh Kumar', email: 'suresh@infosys.com', phone: '+91 98761 11111', address: 'Electronics City', city: 'Bangalore', state: 'Karnataka', createdAt: '2025-01-15' },
-  { id: 'c2', name: 'TCS Mumbai', gstin: '27AABCT5678B2Z3', contactPerson: 'Meera Joshi', email: 'meera@tcs.com', phone: '+91 98762 22222', address: 'Andheri East', city: 'Mumbai', state: 'Maharashtra', createdAt: '2025-02-01' },
-  { id: 'c3', name: 'Wipro Delhi', gstin: '07AABCW9012C3Z5', contactPerson: 'Arjun Verma', email: 'arjun@wipro.com', phone: '+91 98763 33333', address: 'Connaught Place', city: 'Delhi', state: 'Delhi', createdAt: '2025-02-20' },
-];
-
-const SAMPLE_PRODUCTS: Product[] = [
-  { id: '1', name: 'Wireless Mouse', sku: 'WM-001', category: 'Electronics', price: 2499, costPrice: 1250, quantity: 45, reorderLevel: 20, supplier: 'TechParts Inc', hsnCode: '8471', gstRate: 18, createdAt: '2025-01-15', updatedAt: '2025-04-10' },
-  { id: '2', name: 'USB-C Cable', sku: 'UC-002', category: 'Accessories', price: 1099, costPrice: 375, quantity: 8, reorderLevel: 30, supplier: 'CableCo', hsnCode: '8544', gstRate: 18, createdAt: '2025-02-01', updatedAt: '2025-04-12' },
-  { id: '3', name: 'Mechanical Keyboard', sku: 'MK-003', category: 'Electronics', price: 7499, costPrice: 3750, quantity: 120, reorderLevel: 15, supplier: 'KeyTech', hsnCode: '8471', gstRate: 18, createdAt: '2025-01-20', updatedAt: '2025-04-08' },
-  { id: '4', name: 'Monitor Stand', sku: 'MS-004', category: 'Furniture', price: 4199, costPrice: 1850, quantity: 3, reorderLevel: 10, supplier: 'DeskPro', hsnCode: '9403', gstRate: 18, createdAt: '2025-03-01', updatedAt: '2025-04-11' },
-  { id: '5', name: 'Webcam HD', sku: 'WC-005', category: 'Electronics', price: 5849, costPrice: 2500, quantity: 62, reorderLevel: 20, supplier: 'TechParts Inc', hsnCode: '8525', gstRate: 18, createdAt: '2025-02-15', updatedAt: '2025-04-09' },
-  { id: '6', name: 'Desk Lamp', sku: 'DL-006', category: 'Furniture', price: 2899, costPrice: 1150, quantity: 0, reorderLevel: 10, supplier: 'LightWorks', hsnCode: '9405', gstRate: 12, createdAt: '2025-03-10', updatedAt: '2025-04-13' },
-  { id: '7', name: 'Notebook A5', sku: 'NB-007', category: 'Stationery', price: 499, costPrice: 125, quantity: 200, reorderLevel: 50, supplier: 'PaperHouse', hsnCode: '4820', gstRate: 12, createdAt: '2025-01-05', updatedAt: '2025-03-20' },
-  { id: '8', name: 'Ergonomic Chair', sku: 'EC-008', category: 'Furniture', price: 24999, costPrice: 12500, quantity: 12, reorderLevel: 5, supplier: 'DeskPro', hsnCode: '9401', gstRate: 18, createdAt: '2025-02-20', updatedAt: '2025-04-06' },
-];
+import { supabase, mapProduct, mapSupplier, mapCustomer, mapOrder, mapActivityLog } from '@/lib/supabase';
 
 const calcGST = (items: OrderItem[], isInterState: boolean): GSTBreakdown => {
   const taxableAmount = items.reduce((s, i) => s + i.quantity * i.unitPrice, 0);
@@ -41,14 +17,6 @@ const calcGST = (items: OrderItem[], isInterState: boolean): GSTBreakdown => {
   };
 };
 
-const defaultGST: GSTBreakdown = { taxableAmount: 0, cgst: 0, sgst: 0, igst: 0, totalTax: 0, totalWithTax: 0, isInterState: false };
-
-const SAMPLE_ORDERS: Order[] = [
-  { id: 'ORD-001', type: 'sales', status: 'completed', items: [{ productId: '1', productName: 'Wireless Mouse', quantity: 5, unitPrice: 2499, costPrice: 1250, gstRate: 18, hsnCode: '8471' }, { productId: '3', productName: 'Mechanical Keyboard', quantity: 2, unitPrice: 7499, costPrice: 3750, gstRate: 18, hsnCode: '8471' }], totalAmount: 32522, gstBreakdown: { taxableAmount: 27493, cgst: 2475, sgst: 2475, igst: 0, totalTax: 4949, totalWithTax: 32442, isInterState: false }, customerId: 'c2', customerName: 'TCS Mumbai', isInterState: false, createdAt: '2025-04-10', updatedAt: '2025-04-10' },
-  { id: 'ORD-002', type: 'purchase', status: 'pending', items: [{ productId: '2', productName: 'USB-C Cable', quantity: 50, unitPrice: 375, costPrice: 375, gstRate: 18, hsnCode: '8544' }], totalAmount: 22125, gstBreakdown: { taxableAmount: 18750, cgst: 0, sgst: 0, igst: 3375, totalTax: 3375, totalWithTax: 22125, isInterState: true }, supplierId: 's2', supplierName: 'CableCo', isInterState: true, createdAt: '2025-04-12', updatedAt: '2025-04-12' },
-  { id: 'ORD-003', type: 'sales', status: 'pending', items: [{ productId: '5', productName: 'Webcam HD', quantity: 10, unitPrice: 5849, costPrice: 2500, gstRate: 18, hsnCode: '8525' }], totalAmount: 69018, gstBreakdown: { taxableAmount: 58490, cgst: 0, sgst: 0, igst: 10528, totalTax: 10528, totalWithTax: 69018, isInterState: true }, customerId: 'c1', customerName: 'Infosys Ltd', isInterState: true, createdAt: '2025-04-13', updatedAt: '2025-04-13' },
-];
-
 interface InventoryContextType {
   products: Product[];
   orders: Order[];
@@ -56,6 +24,7 @@ interface InventoryContextType {
   alerts: Alert[];
   suppliers: Supplier[];
   customers: Customer[];
+  isLoading: boolean;
   addProduct: (p: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateProduct: (id: string, p: Partial<Product>) => void;
   deleteProduct: (id: string) => void;
@@ -80,82 +49,153 @@ export const useInventory = () => {
   return ctx;
 };
 
-const genId = () => Math.random().toString(36).substr(2, 9);
-const now = () => new Date().toISOString().split('T')[0];
-
 export const InventoryProvider = ({ children }: { children: ReactNode }) => {
-  const [products, setProducts] = useState<Product[]>(SAMPLE_PRODUCTS);
-  const [orders, setOrders] = useState<Order[]>(SAMPLE_ORDERS);
-  const [suppliers, setSuppliers] = useState<Supplier[]>(SAMPLE_SUPPLIERS);
-  const [customers, setCustomers] = useState<Customer[]>(SAMPLE_CUSTOMERS);
-  const [activityLogs, setLogs] = useState<ActivityLog[]>([
-    { id: '1', action: 'Product Added', details: 'Wireless Mouse added to inventory', timestamp: '2025-04-10T09:00:00', type: 'product' },
-    { id: '2', action: 'Order Created', details: 'Sales order ORD-001 created', timestamp: '2025-04-10T10:30:00', type: 'order' },
-    { id: '3', action: 'Stock Updated', details: 'USB-C Cable stock reduced to 8 units', timestamp: '2025-04-12T14:00:00', type: 'stock' },
-    { id: '4', action: 'Low Stock Alert', details: 'Monitor Stand below reorder level', timestamp: '2025-04-13T08:00:00', type: 'alert' },
-  ]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [customers, setCustomers] = useState<Customer[]>([]);
+  const [activityLogs, setLogs] = useState<ActivityLog[]>([]);
   const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      const [p, s, c, o, l] = await Promise.all([
+        supabase.from('products').select('*').order('created_at'),
+        supabase.from('suppliers').select('*').order('created_at'),
+        supabase.from('customers').select('*').order('created_at'),
+        supabase.from('orders').select('*').order('created_at', { ascending: false }),
+        supabase.from('activity_logs').select('*').order('timestamp', { ascending: false }).limit(100),
+      ]);
+      if (p.data) setProducts(p.data.map(mapProduct));
+      if (s.data) setSuppliers(s.data.map(mapSupplier));
+      if (c.data) setCustomers(c.data.map(mapCustomer));
+      if (o.data) setOrders(o.data.map(mapOrder));
+      if (l.data) setLogs(l.data.map(mapActivityLog));
+      setIsLoading(false);
+    })();
+  }, []);
 
   const addLog = useCallback((action: string, details: string, type: ActivityLog['type']) => {
-    setLogs(prev => [{ id: genId(), action, details, timestamp: new Date().toISOString(), type }, ...prev]);
+    supabase.from('activity_logs').insert({ action, details, type })
+      .select().single()
+      .then(({ data }) => { if (data) setLogs(prev => [mapActivityLog(data), ...prev]); });
   }, []);
 
   const generateAlerts = useCallback(() => {
-    const newAlerts: Alert[] = products
+    setAlerts(products
       .filter(p => p.quantity <= p.reorderLevel)
       .map(p => ({
-        id: genId(), productId: p.id, productName: p.name,
+        id: crypto.randomUUID(),
+        productId: p.id,
+        productName: p.name,
         type: p.quantity === 0 ? 'out-of-stock' as const : 'low-stock' as const,
-        message: p.quantity === 0 ? `${p.name} is out of stock!` : `${p.name} is below reorder level (${p.quantity}/${p.reorderLevel})`,
-        currentStock: p.quantity, reorderLevel: p.reorderLevel, timestamp: new Date().toISOString(), dismissed: false,
-      }));
-    setAlerts(newAlerts);
+        message: p.quantity === 0
+          ? `${p.name} is out of stock!`
+          : `${p.name} is below reorder level (${p.quantity}/${p.reorderLevel})`,
+        currentStock: p.quantity,
+        reorderLevel: p.reorderLevel,
+        timestamp: new Date().toISOString(),
+        dismissed: false,
+      })));
   }, [products]);
 
   useEffect(() => { generateAlerts(); }, [products, generateAlerts]);
 
   const addProduct = useCallback((p: Omit<Product, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const product = { ...p, id: genId(), createdAt: now(), updatedAt: now() };
-    setProducts(prev => [...prev, product]);
-    addLog('Product Added', `${p.name} (${p.sku}) added`, 'product');
+    supabase.from('products').insert({
+      name: p.name, sku: p.sku, category: p.category,
+      price: p.price, cost_price: p.costPrice,
+      quantity: p.quantity, reorder_level: p.reorderLevel,
+      supplier: p.supplier, hsn_code: p.hsnCode ?? null, gst_rate: p.gstRate,
+    }).select().single().then(({ data, error }) => {
+      if (error) { toast.error('Failed to add product'); return; }
+      if (data) {
+        setProducts(prev => [...prev, mapProduct(data)]);
+        addLog('Product Added', `${p.name} (${p.sku}) added`, 'product');
+      }
+    });
   }, [addLog]);
 
   const updateProduct = useCallback((id: string, updates: Partial<Product>) => {
-    setProducts(prev => prev.map(p => p.id === id ? { ...p, ...updates, updatedAt: now() } : p));
-    addLog('Product Updated', `Product ${id} updated`, 'product');
+    const db: Record<string, unknown> = { updated_at: new Date().toISOString() };
+    if (updates.name !== undefined) db.name = updates.name;
+    if (updates.sku !== undefined) db.sku = updates.sku;
+    if (updates.category !== undefined) db.category = updates.category;
+    if (updates.price !== undefined) db.price = updates.price;
+    if (updates.costPrice !== undefined) db.cost_price = updates.costPrice;
+    if (updates.quantity !== undefined) db.quantity = updates.quantity;
+    if (updates.reorderLevel !== undefined) db.reorder_level = updates.reorderLevel;
+    if (updates.supplier !== undefined) db.supplier = updates.supplier;
+    if (updates.hsnCode !== undefined) db.hsn_code = updates.hsnCode;
+    if (updates.gstRate !== undefined) db.gst_rate = updates.gstRate;
+
+    supabase.from('products').update(db).eq('id', id).select().single()
+      .then(({ data, error }) => {
+        if (error) { toast.error('Failed to update product'); return; }
+        if (data) {
+          setProducts(prev => prev.map(p => p.id === id ? mapProduct(data) : p));
+          addLog('Product Updated', `Product updated`, 'product');
+        }
+      });
   }, [addLog]);
 
   const deleteProduct = useCallback((id: string) => {
-    setProducts(prev => {
-      const p = prev.find(x => x.id === id);
-      if (p) addLog('Product Deleted', `${p.name} removed`, 'product');
-      return prev.filter(x => x.id !== id);
+    supabase.from('products').delete().eq('id', id).then(({ error }) => {
+      if (error) { toast.error('Failed to delete product'); return; }
+      setProducts(prev => {
+        const p = prev.find(x => x.id === id);
+        if (p) addLog('Product Deleted', `${p.name} removed`, 'product');
+        return prev.filter(x => x.id !== id);
+      });
     });
   }, [addLog]);
 
   const createOrder = useCallback((o: Omit<Order, 'id' | 'createdAt' | 'updatedAt' | 'totalAmount'>) => {
     const gst = o.gstBreakdown || calcGST(o.items, o.isInterState);
     const total = gst.totalWithTax;
-    const order: Order = { ...o, id: `ORD-${String(orders.length + 1).padStart(3, '0')}`, totalAmount: total, gstBreakdown: gst, createdAt: now(), updatedAt: now() };
-    setOrders(prev => [...prev, order]);
 
-    if (o.type === 'sales') {
-      setProducts(prev => prev.map(p => {
-        const item = o.items.find(i => i.productId === p.id);
-        return item ? { ...p, quantity: Math.max(0, p.quantity - item.quantity), updatedAt: now() } : p;
-      }));
-    } else {
-      setProducts(prev => prev.map(p => {
-        const item = o.items.find(i => i.productId === p.id);
-        return item ? { ...p, quantity: p.quantity + item.quantity, updatedAt: now() } : p;
-      }));
-    }
-    addLog('Order Created', `${o.type} order created with ${o.items.length} items (₹${total.toLocaleString('en-IN')})`, 'order');
-  }, [orders.length, addLog]);
+    supabase.from('orders').insert({
+      type: o.type, status: o.status,
+      items: o.items, total_amount: total,
+      gst_breakdown: gst,
+      customer_id: o.customerId ?? null,
+      customer_name: o.customerName ?? null,
+      supplier_id: o.supplierId ?? null,
+      supplier_name: o.supplierName ?? null,
+      is_inter_state: o.isInterState,
+      notes: o.notes ?? null,
+    }).select().single().then(({ data, error }) => {
+      if (error) { toast.error('Failed to create order'); return; }
+      if (data) {
+        setOrders(prev => [mapOrder(data), ...prev]);
+        addLog('Order Created', `${o.type} order created with ${o.items.length} items (₹${total.toLocaleString('en-IN')})`, 'order');
+
+        setProducts(prev => prev.map(p => {
+          const item = o.items.find(i => i.productId === p.id);
+          if (!item) return p;
+          const newQty = o.type === 'sales'
+            ? Math.max(0, p.quantity - item.quantity)
+            : p.quantity + item.quantity;
+          supabase.from('products')
+            .update({ quantity: newQty, updated_at: new Date().toISOString() })
+            .eq('id', p.id);
+          return { ...p, quantity: newQty, updatedAt: new Date().toISOString() };
+        }));
+      }
+    });
+  }, [addLog]);
 
   const updateOrderStatus = useCallback((id: string, status: Order['status']) => {
-    setOrders(prev => prev.map(o => o.id === id ? { ...o, status, updatedAt: now() } : o));
-    addLog('Order Updated', `Order ${id} marked as ${status}`, 'order');
+    supabase.from('orders').update({ status, updated_at: new Date().toISOString() })
+      .eq('id', id).select().single()
+      .then(({ data, error }) => {
+        if (error) { toast.error('Failed to update order'); return; }
+        if (data) {
+          setOrders(prev => prev.map(o => o.id === id ? mapOrder(data) : o));
+          addLog('Order Updated', `Order marked as ${status}`, 'order');
+        }
+      });
   }, [addLog]);
 
   const dismissAlert = useCallback((id: string) => {
@@ -163,33 +203,95 @@ export const InventoryProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const addSupplier = useCallback((s: Omit<Supplier, 'id' | 'createdAt'>) => {
-    setSuppliers(prev => [...prev, { ...s, id: genId(), createdAt: now() }]);
-    addLog('Supplier Added', `${s.name} added`, 'product');
+    supabase.from('suppliers').insert({
+      name: s.name, gstin: s.gstin ?? null,
+      contact_person: s.contactPerson, email: s.email,
+      phone: s.phone, address: s.address,
+      city: s.city, state: s.state,
+    }).select().single().then(({ data, error }) => {
+      if (error) { toast.error('Failed to add supplier'); return; }
+      if (data) {
+        setSuppliers(prev => [...prev, mapSupplier(data)]);
+        addLog('Supplier Added', `${s.name} added`, 'product');
+      }
+    });
   }, [addLog]);
 
   const updateSupplier = useCallback((id: string, updates: Partial<Supplier>) => {
-    setSuppliers(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s));
+    const db: Record<string, unknown> = {};
+    if (updates.name !== undefined) db.name = updates.name;
+    if (updates.gstin !== undefined) db.gstin = updates.gstin;
+    if (updates.contactPerson !== undefined) db.contact_person = updates.contactPerson;
+    if (updates.email !== undefined) db.email = updates.email;
+    if (updates.phone !== undefined) db.phone = updates.phone;
+    if (updates.address !== undefined) db.address = updates.address;
+    if (updates.city !== undefined) db.city = updates.city;
+    if (updates.state !== undefined) db.state = updates.state;
+
+    supabase.from('suppliers').update(db).eq('id', id).select().single()
+      .then(({ data, error }) => {
+        if (error) { toast.error('Failed to update supplier'); return; }
+        if (data) setSuppliers(prev => prev.map(s => s.id === id ? mapSupplier(data) : s));
+      });
   }, []);
 
   const deleteSupplier = useCallback((id: string) => {
-    setSuppliers(prev => prev.filter(s => s.id !== id));
+    supabase.from('suppliers').delete().eq('id', id).then(({ error }) => {
+      if (error) { toast.error('Failed to delete supplier'); return; }
+      setSuppliers(prev => prev.filter(s => s.id !== id));
+    });
   }, []);
 
   const addCustomer = useCallback((c: Omit<Customer, 'id' | 'createdAt'>) => {
-    setCustomers(prev => [...prev, { ...c, id: genId(), createdAt: now() }]);
-    addLog('Customer Added', `${c.name} added`, 'order');
+    supabase.from('customers').insert({
+      name: c.name, gstin: c.gstin ?? null,
+      contact_person: c.contactPerson, email: c.email,
+      phone: c.phone, address: c.address,
+      city: c.city, state: c.state,
+    }).select().single().then(({ data, error }) => {
+      if (error) { toast.error('Failed to add customer'); return; }
+      if (data) {
+        setCustomers(prev => [...prev, mapCustomer(data)]);
+        addLog('Customer Added', `${c.name} added`, 'order');
+      }
+    });
   }, [addLog]);
 
   const updateCustomer = useCallback((id: string, updates: Partial<Customer>) => {
-    setCustomers(prev => prev.map(c => c.id === id ? { ...c, ...updates } : c));
+    const db: Record<string, unknown> = {};
+    if (updates.name !== undefined) db.name = updates.name;
+    if (updates.gstin !== undefined) db.gstin = updates.gstin;
+    if (updates.contactPerson !== undefined) db.contact_person = updates.contactPerson;
+    if (updates.email !== undefined) db.email = updates.email;
+    if (updates.phone !== undefined) db.phone = updates.phone;
+    if (updates.address !== undefined) db.address = updates.address;
+    if (updates.city !== undefined) db.city = updates.city;
+    if (updates.state !== undefined) db.state = updates.state;
+
+    supabase.from('customers').update(db).eq('id', id).select().single()
+      .then(({ data, error }) => {
+        if (error) { toast.error('Failed to update customer'); return; }
+        if (data) setCustomers(prev => prev.map(c => c.id === id ? mapCustomer(data) : c));
+      });
   }, []);
 
   const deleteCustomer = useCallback((id: string) => {
-    setCustomers(prev => prev.filter(c => c.id !== id));
+    supabase.from('customers').delete().eq('id', id).then(({ error }) => {
+      if (error) { toast.error('Failed to delete customer'); return; }
+      setCustomers(prev => prev.filter(c => c.id !== id));
+    });
   }, []);
 
   return (
-    <InventoryContext.Provider value={{ products, orders, activityLogs, alerts, suppliers, customers, addProduct, updateProduct, deleteProduct, createOrder, updateOrderStatus, dismissAlert, generateAlerts, addSupplier, updateSupplier, deleteSupplier, addCustomer, updateCustomer, deleteCustomer, calcGST }}>
+    <InventoryContext.Provider value={{
+      products, orders, activityLogs, alerts, suppliers, customers, isLoading,
+      addProduct, updateProduct, deleteProduct,
+      createOrder, updateOrderStatus,
+      dismissAlert, generateAlerts,
+      addSupplier, updateSupplier, deleteSupplier,
+      addCustomer, updateCustomer, deleteCustomer,
+      calcGST,
+    }}>
       {children}
     </InventoryContext.Provider>
   );

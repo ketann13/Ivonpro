@@ -4,6 +4,7 @@ import { useInventory } from '@/context/InventoryContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import DeadStockDetector from '@/components/ai/DeadStockDetector';
 
 const container = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.06 } } };
 const item = { hidden: { opacity: 0, x: -16, scale: 0.98 }, show: { opacity: 1, x: 0, scale: 1, transition: { type: "spring" as const, stiffness: 250, damping: 22 } } };
@@ -32,6 +33,8 @@ export default function Alerts() {
         <h1 className="page-title">Smart Alerts</h1>
         <p className="page-subtitle">Proactive stock alerts and auto-reorder suggestions</p>
       </motion.div>
+
+      <DeadStockDetector />
 
       {active.length === 0 && (
         <motion.div className="stat-card text-center py-16" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring" }}>

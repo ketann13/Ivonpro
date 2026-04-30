@@ -45,83 +45,119 @@ export default function OrderHistory() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl">
-      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <h1 className="page-title">Order History</h1>
-        <p className="page-subtitle">View and filter past orders with GST details</p>
-      </motion.div>
-
-      <motion.div className="flex flex-col sm:flex-row gap-3" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}>
-        <div className="relative flex-1 max-w-xs">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input placeholder="Search orders..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-10 bg-card" />
-          {search && <button onClick={() => setSearch('')} className="absolute right-3 top-1/2 -translate-y-1/2 hover:bg-muted rounded-full p-0.5"><X className="h-3.5 w-3.5 text-muted-foreground" /></button>}
+    <div className="space-y-8 max-w-7xl pb-10">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex items-center gap-4">
+          <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center shadow-inner relative group overflow-hidden">
+            <div className="absolute inset-0 bg-primary/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
+            <FileText className="h-7 w-7 text-primary relative z-10" />
+          </div>
+          <div>
+            <h1 className="page-title text-4xl">Order Archives</h1>
+            <p className="page-subtitle">Historical audit trail of all business transactions.</p>
+          </div>
         </div>
-        <Select value={typeFilter} onValueChange={v => setTypeFilter(v as any)}>
-          <SelectTrigger className="w-40 h-10 bg-card"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="sales">Sales</SelectItem>
-            <SelectItem value="purchase">Purchase</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select value={statusFilter} onValueChange={v => setStatusFilter(v as any)}>
-          <SelectTrigger className="w-40 h-10 bg-card"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Status</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="completed">Completed</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button variant="outline" onClick={exportCSV} className="gap-2 h-10">
-          <FileDown className="h-4 w-4" /> Export
+        <Button variant="outline" onClick={exportCSV} className="gap-2 h-12 px-6 rounded-2xl glass-card border-white/10 hover:bg-white/5 group">
+          <FileDown className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
+          <span className="font-bold text-muted-foreground group-hover:text-primary transition-colors">Export Report</span>
         </Button>
       </motion.div>
 
-      <motion.div className="bg-card rounded-xl border overflow-hidden" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} style={{ boxShadow: 'var(--shadow-card)' }}>
-        <Table>
-          <TableHeader className="sticky-header">
-            <TableRow className="bg-muted/30">
-              <TableHead className="table-header">Order ID</TableHead>
-              <TableHead className="table-header">Type</TableHead>
-              <TableHead className="table-header">Customer/Supplier</TableHead>
-              <TableHead className="table-header">Items</TableHead>
-              <TableHead className="table-header text-right">Taxable</TableHead>
-              <TableHead className="table-header text-right">GST</TableHead>
-              <TableHead className="table-header text-right">Total</TableHead>
-              <TableHead className="table-header">Status</TableHead>
-              <TableHead className="table-header">Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <AnimatePresence>
-              {filtered.map((o, i) => (
-                <motion.tr key={o.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ delay: i * 0.04 }} className="border-b hover:bg-muted/30 transition-colors">
-                  <TableCell className="font-semibold text-sm">{o.id}</TableCell>
-                  <TableCell><Badge variant="secondary" className={`text-[10px] capitalize font-medium ${o.type === 'sales' ? 'bg-accent/10 text-accent' : 'bg-primary/10 text-primary'}`}>{o.type}</Badge></TableCell>
-                  <TableCell className="text-sm">{o.customerName || o.supplierName || '-'}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground max-w-[200px] truncate">{o.items.map(i => `${i.productName} (×${i.quantity})`).join(', ')}</TableCell>
-                  <TableCell className="text-right tabular-nums text-sm">{formatINR(o.gstBreakdown.taxableAmount)}</TableCell>
-                  <TableCell className="text-right tabular-nums text-sm text-muted-foreground">
-                    {formatINR(o.gstBreakdown.totalTax)}
-                    <div className="text-[10px]">{o.isInterState ? 'IGST' : 'CGST+SGST'}</div>
+      <motion.div className="flex flex-col lg:flex-row gap-4 p-4 rounded-3xl glass-card border-white/5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }}>
+        <div className="relative flex-1 group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4.5 w-4.5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+          <Input placeholder="Search signals, IDs, or assets..." value={search} onChange={e => setSearch(e.target.value)} className="pl-11 h-12 bg-white/5 border-white/10 rounded-2xl focus:ring-primary/20 text-sm font-medium" />
+          {search && <button onClick={() => setSearch('')} className="absolute right-4 top-1/2 -translate-y-1/2 hover:bg-white/10 rounded-full p-1"><X className="h-3.5 w-3.5 text-muted-foreground" /></button>}
+        </div>
+        <div className="flex flex-wrap gap-3">
+          <Select value={typeFilter} onValueChange={v => setTypeFilter(v as any)}>
+            <SelectTrigger className="w-44 h-12 bg-white/5 border-white/10 rounded-2xl font-bold text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent className="glass-card border-white/10 rounded-2xl">
+              <SelectItem value="all" className="font-bold">All Types</SelectItem>
+              <SelectItem value="sales" className="font-bold">📤 Sales</SelectItem>
+              <SelectItem value="purchase" className="font-bold">📥 Purchase</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={v => setStatusFilter(v as any)}>
+            <SelectTrigger className="w-44 h-12 bg-white/5 border-white/10 rounded-2xl font-bold text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent className="glass-card border-white/10 rounded-2xl">
+              <SelectItem value="all" className="font-bold">All Status</SelectItem>
+              <SelectItem value="pending" className="font-bold">⌛ Pending</SelectItem>
+              <SelectItem value="completed" className="font-bold">✅ Completed</SelectItem>
+              <SelectItem value="cancelled" className="font-bold">❌ Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </motion.div>
+
+      <motion.div className="stat-card overflow-hidden border-white/5" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-b border-white/5 bg-white/2">
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest px-6">Signal ID</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest">Classification</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest">Entity</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest text-right">Taxable</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest text-right">GST Total</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest text-right">Grand Total</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest text-center">Status</TableHead>
+                <TableHead className="py-5 font-black text-[10px] uppercase tracking-widest px-6 text-right">Timestamp</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <AnimatePresence mode="popLayout">
+                {filtered.map((o, i) => (
+                  <motion.tr key={o.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02 }} className="group border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                    <TableCell className="py-5 px-6">
+                      <span className="font-black text-[11px] tracking-widest text-muted-foreground bg-white/5 px-2 py-1 rounded border border-white/5 group-hover:border-primary/20 transition-colors">
+                        {o.id.split('-')[0]}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={`text-[9px] uppercase font-black tracking-widest ${o.type === 'sales' ? 'border-accent/30 text-accent bg-accent/5' : 'border-primary/30 text-primary bg-primary/5'}`}>
+                        {o.type}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <p className="text-sm font-bold truncate max-w-[150px]">{o.customerName || o.supplierName || 'Anonymous'}</p>
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums font-medium text-sm">{formatINR(o.gstBreakdown.taxableAmount)}</TableCell>
+                    <TableCell className="text-right">
+                      <p className="text-sm font-bold tabular-nums">{formatINR(o.gstBreakdown.totalTax)}</p>
+                      <p className="text-[9px] font-black text-muted-foreground opacity-50 uppercase tracking-tighter">{o.isInterState ? 'IGST 100%' : 'CGST/SGST 50/50'}</p>
+                    </TableCell>
+                    <TableCell className="text-right px-4">
+                      <span className="font-black text-sm tracking-tight">{formatINR(o.totalAmount)}</span>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge className={`text-[9px] font-black uppercase tracking-widest ${statusColor(o.status)}`}>
+                        {o.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="py-5 px-6 text-right">
+                      <p className="text-xs font-bold">{o.createdAt.split(' ')[0]}</p>
+                      <p className="text-[10px] text-muted-foreground opacity-60 font-medium">{o.createdAt.split(' ')[1]}</p>
+                    </TableCell>
+                  </motion.tr>
+                ))}
+              </AnimatePresence>
+              {filtered.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={8} className="py-24 text-center">
+                    <div className="flex flex-col items-center">
+                      <div className="h-20 w-20 rounded-full bg-muted/20 flex items-center justify-center mb-6">
+                        <FileText className="h-10 w-10 text-muted-foreground/30" />
+                      </div>
+                      <p className="text-xl font-bold tracking-tight">Archives empty</p>
+                      <p className="text-sm text-muted-foreground mt-2 max-w-xs mx-auto">Try broadening your filter parameters to see more records.</p>
+                    </div>
                   </TableCell>
-                  <TableCell className="text-right font-semibold tabular-nums">{formatINR(o.totalAmount)}</TableCell>
-                  <TableCell><Badge className={`text-[10px] capitalize ${statusColor(o.status)}`}>{o.status}</Badge></TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{o.createdAt}</TableCell>
-                </motion.tr>
-              ))}
-            </AnimatePresence>
-            {filtered.length === 0 && (
-              <TableRow><TableCell colSpan={9} className="text-center py-16 text-muted-foreground">
-                <FileText className="h-12 w-12 mx-auto mb-3 text-muted-foreground/20" />
-                <p className="font-medium mb-1">No orders found</p>
-                <p className="text-sm">Try adjusting your filters</p>
-              </TableCell></TableRow>
-            )}
-          </TableBody>
-        </Table>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
       </motion.div>
     </div>
   );

@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Supabase__get_project",
+      "mcp__claude_ai_Supabase__get_publishable_keys",
+      "mcp__claude_ai_Supabase__list_tables",
+      "Bash(npm install *)",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)",
+      "Bash(pip show *)",
+      "Bash(python -c ' *)",
+      "mcp__claude_ai_Supabase__list_projects",
+      "mcp__claude_ai_Supabase__execute_sql",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :8000)",
+      "Bash(taskkill /F /PID 19092 /PID 13176)",
+      "PowerShell(Stop-Process -Id 19092, 13176 -Force -ErrorAction SilentlyContinue)",
+      "Bash(python -m uvicorn main:app --reload --host 127.0.0.1 --port 8000)",
+      "Bash(findstr LISTENING)"
+    ]
+  }
+}
